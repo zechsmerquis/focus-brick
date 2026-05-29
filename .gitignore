@@ -1,0 +1,39 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Android (future)
+*.apk
+*.aab
+*.jks
+*.keystore
+local.properties
+.gradle/
+.cxx/
+build/
+captures/
+*.iml
+
+# Python (future backend, if any)
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+*.egg-info/
+
+# Local orchestration / research runs
+.local-orchestrate/
