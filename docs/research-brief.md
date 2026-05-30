@@ -35,7 +35,7 @@ Candidates:
 - **Accessibility Service** — Intercept app launches, show overlay / redirect home. Easier install, weaker against determined users.
 - **UsageStats + overlay** — Detect foreground app, block with full-screen overlay. Moderate strength.
 
-**Hypothesis:** Device Owner is the right v1 path for a Brick-like "no override" experience on a personal phone.
+**Hypothesis (revised 2026-05-30):** Overlay blocking (UsageStats + full-screen block), as used by [TapBlok](https://github.com/cajdata/TapBlok) and [nfcGuard](https://github.com/Andebugulin/nfcGuard), may be sufficient for personal use. Device Owner remains a **optional strict tier** only if overlay proves too weak — with significant **lockout risk** if code suspends the wrong packages. See [prior-art.md](prior-art.md).
 
 ### Q2: How does the physical brick integrate?
 
@@ -72,9 +72,17 @@ Research is done when we can answer:
 4. Known Android limitations we accept vs. must solve.
 5. Ordered MVP scope for first working demo.
 
+## Prior art
+
+Open-source Android apps already implement tap-NFC-to-block: **TapBlok**, **nfcGuard**, **the-boxx**, **FoqosAndroid**. None use Device Owner; all use UsageStats + overlay (± Accessibility). Strong DO blockers (**Destination**, **SafeHaven**) exist but without NFC session toggle.
+
+Full survey: [prior-art.md](prior-art.md).
+
 ## Open decisions (need your input later)
 
-- [ ] Device Owner only vs. fallback "lite mode" for users who won't run ADB?
+- [ ] **Adopt vs. fork vs. build vs. hardware-only** after TapBlok/nfcGuard trial?
+- [ ] Device Owner strict tier at all? (Lockout risk: bug could suspend launcher/settings/app — recovery via ADB or factory reset)
+- [ ] Overlay as default vs. DO as default?
 - [ ] Block **apps only** or also **notifications** from those apps while bricked?
 - [ ] One global brick state vs. per-mode bricks (work brick at desk, sleep brick by bed)?
 - [ ] 3D-printed enclosure vs. off-the-shelf box?
@@ -88,9 +96,8 @@ Research is done when we can answer:
 
 ## Recommended next action
 
-Run two cheap spikes on a test Android phone:
+1. **Evaluate prior art** — Install TapBlok or nfcGuard; use with a cheap NTAG213/215 tag for several days.
+2. **Decision gate** — If overlay blocking is good enough, adopt/fork/hardware-only; do not greenfield duplicate.
+3. **Conditional spikes** — Custom NFC app spike only if building; DO spike only on a **spare test device** with USB debugging and documented ADB recovery, and only if overlay tier is insufficient.
 
-1. **Blocking spike** — Provision Device Owner, suspend a target app, verify no launch.
-2. **NFC spike** — Read NTAG UID, toggle a local "bricked" flag in a minimal Kotlin app.
-
-If both pass, proceed to MVP app scaffold (Kotlin + Jetpack Compose + Room).
+See [roadmap.md](roadmap.md) for phased plan.

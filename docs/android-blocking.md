@@ -13,9 +13,26 @@ Brick's value depends on blocking that users cannot casually bypass. On Android,
 | **VPN / DNS filter** | Medium (network) | VPN permission | Possible | Blocks domains not apps; VPN off = bypass |
 | **Digital Wellbeing API** | N/A | — | — | Not exposed to third parties like Brick |
 
-## Recommended: Device Owner for MVP
+## Device Owner — strict tier (not default MVP)
 
-For a personal Brick clone, **Device Owner** best matches "can't just hit ignore limit."
+Device Owner best matches "can't just hit ignore limit," but **existing OSS Brick clones do not use it** — they use overlay blocking instead. See [prior-art.md](prior-art.md).
+
+### Lockout risk
+
+A bug that suspends the wrong package can brick the phone UI until recovery:
+
+- Suspending **launcher**, **Settings**, or **focus-brick** itself prevents normal unbrick via NFC or in-app controls.
+- Recovery requires **ADB** (`dpm remove-active-admin`, unsuspend packages) or **factory reset**.
+- If USB debugging is off, factory reset may be the only option.
+
+**Rules for any DO experiment:**
+
+- Spare test device only — never daily driver until emergency unbrick is proven
+- Immutable allowlist: launcher, dialer, settings, SMS, focus-brick — never in suspend list
+- Document ADB recovery commands before provisioning
+- Emergency unbrick flow tested before any real session
+
+For most users, **overlay blocking** (TapBlok/nfcGuard approach) is the safer default.
 
 ### What Device Owner can do
 
@@ -91,18 +108,32 @@ Decision pending: hide apps vs. allow visible but non-launchable icons.
 | Safe mode boot | Still blocked (partial) | Service off |
 | Change block list | Lock UI while bricked | Lock UI while bricked |
 
-## Test plan (blocking spike)
+## Test plans
 
-Use a spare phone or emulator with API 33+.
+### Spike 0 — Prior art evaluation (do first)
+
+On your daily phone:
+
+1. Install TapBlok or nfcGuard.
+2. Grant Usage Access + overlay permissions.
+3. Write/register an NTAG213/215 tag.
+4. Run blocking sessions across several days.
+
+**Pass criteria for "good enough":** Impulsive bypass is rare enough that DO lockout risk is not worth it.
+
+### Spike B — Device Owner (spare phone only, conditional)
+
+Prerequisites: overlay tier insufficient; dedicated test device; USB debugging enabled; ADB recovery doc written.
 
 1. Create empty app with `DeviceAdminReceiver`.
 2. Provision as device owner via ADB.
-3. Suspend Chrome and one social app.
+3. Suspend Chrome and one social app only (never launcher/settings/dialer).
 4. Attempt launch — expect system block.
 5. Reboot — confirm still suspended after boot receiver runs.
-6. Unsuspend — confirm normal launch.
+6. Unsuspend via in-app NFC flow — confirm normal launch.
+7. Deliberately test ADB recovery path before ending spike.
 
-**Pass criteria:** Blocked app cannot be opened for 24h test session without NFC unbrick flow.
+**Pass criteria:** Blocked apps cannot launch; NFC unbrick works; ADB recovery verified; allowlist enforced in code.
 
 ## Android versions
 

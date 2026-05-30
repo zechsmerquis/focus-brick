@@ -29,6 +29,7 @@ Build an open, self-hosted alternative we control:
 ```
 docs/
   research-brief.md    # Problem, constraints, open questions
+  prior-art.md         # Existing OSS & commercial alternatives
   architecture.md      # Proposed system design
   android-blocking.md  # Platform APIs and tradeoffs
   hardware-nfc.md      # Physical device options
@@ -39,12 +40,14 @@ docs/
 
 - [x] Project initialized
 - [x] Research brief and architecture drafted
-- [ ] Android blocking spike (Device Owner vs Accessibility)
-- [ ] NFC tap prototype
-- [ ] Companion app MVP
+- [x] Prior art survey (TapBlok, nfcGuard, Foqos, DO blockers)
+- [ ] Evaluate existing OSS on a real phone (Spike 0)
+- [ ] Decision: adopt / fork / build / hardware-only
+- [ ] Conditional spikes (NFC app, DO on spare device only)
 
 ## Quick links
 
+- [Prior art](docs/prior-art.md)
 - [Research brief](docs/research-brief.md)
 - [Architecture](docs/architecture.md)
 - [Android blocking deep dive](docs/android-blocking.md)

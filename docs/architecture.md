@@ -100,22 +100,34 @@ Settings
 5. If **bricked**: end session only if policy allows (registered tag / same tag).
 6. Haptic + visual confirmation.
 
-## Blocking engine (Device Owner path)
+## Blocking engine (revised 2026-05-30)
 
-**Provisioning (one-time, personal device):**
+Prior art ([TapBlok](https://github.com/cajdata/TapBlok), [nfcGuard](https://github.com/Andebugulin/nfcGuard)) uses **UsageStats + overlay** as the default tier. Device Owner is an optional strict mode only if overlay proves insufficient — see [prior-art.md](prior-art.md) for lockout risk.
+
+### Default path: overlay (matches prior art)
+
+- Foreground service polls current app via `UsageStatsManager`.
+- On blocked package → full-screen blocking activity.
+- Critical system apps permanently excluded (launcher, dialer, settings).
+
+### Strict tier: Device Owner (spare device / optional)
+
+**Provisioning (one-time, test device recommended):**
 
 ```bash
 # Example: set device owner via adb (no accounts on device)
 adb shell dpm set-device-owner com.focusbrick.app/.DeviceAdminReceiver
 ```
 
-**While bricked:**
+**While bricked (strict tier):**
 
-- `DevicePolicyManager.setPackagesSuspended()` for blocked packages.
+- `DevicePolicyManager.setPackagesSuspended()` for user-selected packages only.
+- Immutable allowlist — never suspend launcher, dialer, settings, or focus-brick.
 - Optional: lock task mode for ultra-strict demo (kiosk-like).
 - Foreground service + boot receiver to restart if killed.
+- Documented ADB recovery before any DO use.
 
-**Fallback (non-DO "lite mode"):**
+**Fallback (Accessibility):**
 
 - Accessibility service: on `TYPE_WINDOW_STATE_CHANGED`, if package in block list → go home + toast.
 - Weaker but installable from Play sideload without ADB.
@@ -137,7 +149,7 @@ We are not threat-modeling against a rooted device or determined attacker — sa
 |-------|--------|-----------|
 | Mobile | Kotlin, Jetpack Compose, Room | Standard modern Android |
 | DI | Hilt | Common Android default |
-| Blocking | DevicePolicyManager + DeviceAdmin | Strongest consumer-path lock |
+| Blocking | UsageStats + overlay (default); DevicePolicyManager optional strict tier | Matches prior art; DO only if needed |
 | NFC | Android NFC API | Matches Brick interaction |
 | Backend (later) | FastAPI, SQLite, uv | Matches your preferred stack |
 | Monorepo tooling (later) | make | Unified dev commands |
